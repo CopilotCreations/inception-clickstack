@@ -48,27 +48,65 @@ class ContentGenerator:
     PUZZLE_TYPES = ["sequence", "pattern", "memory"]
     
     def __init__(self, seed: Optional[str] = None):
-        """Initialize the content generator with an optional seed."""
+        """Initialize the content generator with an optional seed.
+        
+        Args:
+            seed: Optional seed string for deterministic content generation.
+                Defaults to "recursive-web" if not provided.
+        """
         self.seed = seed or "recursive-web"
     
     def _get_deterministic_value(self, depth: int, variant: str = "") -> int:
-        """Generate a deterministic value based on depth and seed."""
+        """Generate a deterministic value based on depth and seed.
+        
+        Args:
+            depth: The recursion depth level.
+            variant: Optional variant string for additional randomization.
+        
+        Returns:
+            An integer derived from the MD5 hash of the combined inputs.
+        """
         hash_input = f"{self.seed}-{depth}-{variant}"
         hash_value = hashlib.md5(hash_input.encode()).hexdigest()
         return int(hash_value[:8], 16)
     
     def get_theme(self, depth: int) -> dict:
-        """Get the theme for a specific depth level."""
+        """Get the theme for a specific depth level.
+        
+        Args:
+            depth: The recursion depth level.
+        
+        Returns:
+            A dictionary containing 'title' and 'description' for the theme.
+        """
         index = depth % len(self.THEMES)
         return self.THEMES[index].copy()
     
     def get_color(self, depth: int) -> str:
-        """Get the color for a specific depth level."""
+        """Get the color for a specific depth level.
+        
+        Args:
+            depth: The recursion depth level.
+        
+        Returns:
+            A hex color string (e.g., "#6366f1") for the level.
+        """
         index = depth % len(self.COLORS)
         return self.COLORS[index]
     
     def generate_puzzle(self, depth: int) -> dict:
-        """Generate a puzzle configuration for the given depth."""
+        """Generate a puzzle configuration for the given depth.
+        
+        Args:
+            depth: The recursion depth level.
+        
+        Returns:
+            A dictionary containing puzzle configuration with keys:
+                - type: The puzzle type (sequence, pattern, or memory).
+                - size: The puzzle size (3-9 based on depth).
+                - sequence: A list of integer values for the puzzle.
+                - solved: Boolean indicating if the puzzle is solved.
+        """
         puzzle_type = self.PUZZLE_TYPES[depth % len(self.PUZZLE_TYPES)]
         size = min(3 + depth // 2, 9)
         
@@ -85,7 +123,15 @@ class ContentGenerator:
         }
     
     def generate_level(self, depth: int) -> LevelContent:
-        """Generate complete content for a recursion level."""
+        """Generate complete content for a recursion level.
+        
+        Args:
+            depth: The recursion depth level.
+        
+        Returns:
+            A LevelContent dataclass instance containing all level data
+            including theme, color, and puzzle configuration.
+        """
         theme = self.get_theme(depth)
         color = self.get_color(depth)
         puzzle = self.generate_puzzle(depth)
@@ -128,12 +174,23 @@ def create_app(static_folder: Optional[str] = None, testing: bool = False) -> Fl
     
     @app.route("/")
     def index():
-        """Serve the main HTML page."""
+        """Serve the main HTML page.
+        
+        Returns:
+            The index.html file from the static folder.
+        """
         return send_from_directory(app.static_folder, "index.html")
     
     @app.route("/static/<path:filename>")
     def static_files(filename):
-        """Serve static files (CSS, JS)."""
+        """Serve static files (CSS, JS).
+        
+        Args:
+            filename: The path to the static file to serve.
+        
+        Returns:
+            The requested static file from the static folder.
+        """
         return send_from_directory(app.static_folder, filename)
     
     @app.route("/api/level/<int:depth>")
@@ -196,7 +253,12 @@ def create_app(static_folder: Optional[str] = None, testing: bool = False) -> Fl
     
     @app.route("/api/config")
     def get_config():
-        """Get application configuration."""
+        """Get application configuration.
+        
+        Returns:
+            JSON response containing max_depth, version, themes_count,
+            and available puzzle_types.
+        """
         return jsonify({
             "max_depth": app.config["MAX_DEPTH"],
             "version": "1.0.0",
@@ -206,7 +268,11 @@ def create_app(static_folder: Optional[str] = None, testing: bool = False) -> Fl
     
     @app.route("/api/health")
     def health_check():
-        """Health check endpoint."""
+        """Health check endpoint.
+        
+        Returns:
+            JSON response with status and service name for health monitoring.
+        """
         return jsonify({
             "status": "healthy",
             "service": "recursive-web"
@@ -214,12 +280,26 @@ def create_app(static_folder: Optional[str] = None, testing: bool = False) -> Fl
     
     @app.errorhandler(404)
     def not_found(error):
-        """Handle 404 errors."""
+        """Handle 404 errors.
+        
+        Args:
+            error: The error object from Flask.
+        
+        Returns:
+            JSON response with error message and 404 status code.
+        """
         return jsonify({"error": "Not found"}), 404
     
     @app.errorhandler(500)
     def server_error(error):
-        """Handle 500 errors."""
+        """Handle 500 errors.
+        
+        Args:
+            error: The error object from Flask.
+        
+        Returns:
+            JSON response with error message and 500 status code.
+        """
         return jsonify({"error": "Internal server error"}), 500
     
     return app

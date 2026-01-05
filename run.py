@@ -17,7 +17,16 @@ from src.backend.server import create_app, run_server
 
 
 def main():
-    """Main entry point for the Recursive Web application."""
+    """Main entry point for the Recursive Web application.
+
+    Parses command-line arguments for host, port, and debug mode,
+    then starts the Flask server. Handles graceful shutdown on
+    keyboard interrupt.
+
+    Raises:
+        SystemExit: With code 0 on normal shutdown (Ctrl+C),
+            or code 1 if server fails to start.
+    """
     parser = argparse.ArgumentParser(
         description="Recursive Web - An infinite recursive web experience",
         formatter_class=argparse.RawDescriptionHelpFormatter,
